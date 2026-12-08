@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/examples/">
+    <Project Path="examples/DataTables.ServerSide.Example/DataTables.ServerSide.Example.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/DataTables.ServerSide/DataTables.ServerSide.csproj" />
+  </Folder>
+</Solution>

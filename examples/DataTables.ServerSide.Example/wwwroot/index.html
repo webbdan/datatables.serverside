@@ -1,0 +1,968 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Members | Cricktr</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- DataTables Bootstrap 5 -->
+    <link href="https://cdn.datatables.net/2.2.2/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+
+    <!-- Responsive -->
+    <link href="https://cdn.datatables.net/responsive/3.0.4/css/responsive.bootstrap5.min.css" rel="stylesheet">
+
+    <!-- Buttons -->
+    <link href="https://cdn.datatables.net/buttons/3.2.2/css/buttons.bootstrap5.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: var(--bs-tertiary-bg);
+            color: var(--bs-body-color);
+        }
+
+        .page-container {
+            max-width: 1400px;
+            margin: auto;
+            padding: 2rem 1.25rem;
+        }
+
+        .page-heading {
+            font-weight: 650;
+            letter-spacing: -.035em;
+        }
+
+        .member-panel {
+            background: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 12px;
+            overflow: visible;
+        }
+
+        .member-panel-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--bs-border-color);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .member-panel-body {
+            padding: 1rem 1.5rem;
+        }
+
+        /* Member avatar */
+
+        .member-avatar {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary-text-emphasis);
+            font-size: .8rem;
+            font-weight: 650;
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: var(--bs-body-color);
+        }
+
+        .member-email {
+            font-size: .8rem;
+            color: var(--bs-secondary-color);
+        }
+
+        /* Table */
+
+        #membersTable {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100% !important;
+        }
+
+        #membersTable thead th {
+            font-size: .72rem;
+            font-weight: 650;
+            text-transform: uppercase;
+            letter-spacing: .045em;
+            color: var(--bs-secondary-color);
+            border-bottom: 1px solid var(--bs-border-color);
+            padding: .85rem .75rem;
+            white-space: nowrap;
+        }
+
+        #membersTable tbody td {
+            padding: .85rem .75rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--bs-border-color-translucent);
+        }
+
+        #membersTable tbody tr {
+            transition: background-color .15s ease;
+        }
+
+        #membersTable tbody tr:hover {
+            background: var(--bs-tertiary-bg);
+        }
+
+        #membersTable tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        /* DataTables controls */
+
+        .dt-container {
+            font-size: .875rem;
+        }
+
+        .dt-search input {
+            min-width: 250px;
+            border-radius: 7px !important;
+            padding: .45rem .75rem !important;
+            margin-left: .5rem !important;
+        }
+
+        .dt-length select {
+            border-radius: 7px !important;
+            padding: .35rem 2rem .35rem .6rem !important;
+        }
+
+        .dt-buttons {
+            display: flex;
+            gap: .4rem;
+            flex-wrap: wrap;
+        }
+
+        .dt-buttons .btn {
+            font-size: .8rem;
+            border-radius: 7px !important;
+            margin: 0 !important;
+        }
+
+        .dt-paging .page-link {
+            border-radius: 6px !important;
+            margin: 0 2px;
+        }
+
+        .dt-info {
+            color: var(--bs-secondary-color);
+        }
+
+        /* Status */
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .75rem;
+            font-weight: 600;
+            padding: .35rem .6rem;
+            border-radius: 30px;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: var(--bs-success-bg-subtle);
+            color: var(--bs-success-text-emphasis);
+        }
+
+        .status-pending {
+            background: var(--bs-warning-bg-subtle);
+            color: var(--bs-warning-text-emphasis);
+        }
+
+        .status-expired {
+            background: var(--bs-secondary-bg);
+            color: var(--bs-secondary-color);
+        }
+
+        .status-suspended {
+            background: var(--bs-danger-bg-subtle);
+            color: var(--bs-danger-text-emphasis);
+        }
+
+        /* Member action dropdown */
+
+        .member-menu-button {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--bs-secondary-color);
+            padding: 0;
+        }
+
+        .member-menu-button:hover,
+        .member-menu-button:focus,
+        .member-menu-button[aria-expanded="true"] {
+            background: var(--bs-tertiary-bg);
+            color: var(--bs-body-color);
+        }
+
+        .member-menu-button i {
+            font-size: 1.1rem;
+        }
+
+        #membersTable .dropdown-menu {
+            min-width: 205px;
+            padding: .4rem;
+            border: 1px solid var(--bs-border-color);
+            border-radius: 9px;
+            font-size: .875rem;
+            z-index: 1050;
+        }
+
+        #membersTable .dropdown-item {
+            padding: .55rem .65rem;
+            border-radius: 5px;
+        }
+
+        #membersTable .dropdown-item i {
+            width: 18px;
+            color: var(--bs-secondary-color);
+        }
+
+        #membersTable .dropdown-item.text-danger i {
+            color: inherit;
+        }
+
+        #membersTable .dropdown-item:hover {
+            background: var(--bs-tertiary-bg);
+        }
+
+        #membersTable .dropdown-item.text-danger:hover {
+            background: var(--bs-danger-bg-subtle);
+            color: var(--bs-danger-text-emphasis) !important;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 767px) {
+            .page-container {
+                padding: 1.25rem .75rem;
+            }
+
+            .member-panel-header,
+            .member-panel-body {
+                padding: 1rem;
+            }
+
+            .dt-search input {
+                min-width: 0;
+                width: 100% !important;
+                margin: .5rem 0 0 !important;
+            }
+
+            .dt-search {
+                width: 100%;
+            }
+
+            .dt-layout-row {
+                gap: .75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <!-- Page heading -->
+
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="h3 page-heading mb-1">Members</h1>
+            <div class="text-body-secondary small">
+                Manage club membership and member details
+            </div>
+        </div>
+
+        <button class="btn btn-primary" type="button" id="addMember">
+            <i class="bi bi-plus-lg me-1"></i>
+            Add member
+        </button>
+    </div>
+
+    <!-- Member table -->
+
+    <div class="member-panel">
+
+        <div class="member-panel-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <div class="fw-semibold">All members</div>
+                <div class="small text-body-secondary">
+                    Member directory
+                </div>
+            </div>
+
+            <div class="small text-body-secondary">
+                <i class="bi bi-people me-1"></i>
+                <span id="memberCount">Loading...</span>
+            </div>
+        </div>
+
+        <div class="member-panel-body">
+
+            <table id="membersTable" class="table align-middle w-100 mb-0">
+                <thead>
+                    <tr>
+                        <th class="export-excel export-pdf">Member</th>
+                        <th class="export-excel">Email</th>
+                        <th class="export-excel export-pdf">Membership</th>
+                        <th class="export-excel export-pdf">Status</th>
+                        <th class="export-excel export-pdf">Joined</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteMemberModal" tabindex="-1" aria-labelledby="deleteMemberModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="deleteMemberModalLabel">Delete member</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">
+                    Delete <strong id="deleteMemberName"></strong>? This cannot be undone.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteMember">
+                    <i class="bi bi-trash3 me-1"></i>
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- DataTables -->
+<script src="https://cdn.datatables.net/2.2.2/js/dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/2.2.2/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- Responsive -->
+<script src="https://cdn.datatables.net/responsive/3.0.4/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/3.0.4/js/responsive.bootstrap5.min.js"></script>
+
+<!-- Buttons -->
+<script src="https://cdn.datatables.net/buttons/3.2.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.bootstrap5.min.js"></script>
+
+<!-- Export dependencies -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/vfs_fonts.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/3.2.2/js/buttons.html5.min.js"></script>
+
+
+<script>
+
+// ============================================================
+// Configuration
+// ============================================================
+
+const USE_MOCK_DATA = false;
+
+const API_URL = '/api/members';
+
+
+// ============================================================
+// Mock data for standalone demonstration
+// ============================================================
+
+const mockMembers = [
+    { id: 1, name: 'James Anderson', email: 'james.anderson@example.com', membershipType: 'Senior', status: 'Active', joinedDate: '2022-04-12' },
+    { id: 2, name: 'Sarah Mitchell', email: 'sarah.mitchell@example.com', membershipType: 'Junior', status: 'Active', joinedDate: '2023-06-18' },
+    { id: 3, name: 'David Williams', email: 'david.williams@example.com', membershipType: 'Senior', status: 'Pending', joinedDate: '2026-03-01' },
+    { id: 4, name: 'Emily Thompson', email: 'emily.thompson@example.com', membershipType: 'Social', status: 'Active', joinedDate: '2024-02-15' },
+    { id: 5, name: 'Oliver Brown', email: 'oliver.brown@example.com', membershipType: 'Junior', status: 'Active', joinedDate: '2023-09-10' },
+    { id: 6, name: 'Charlotte Davis', email: 'charlotte.davis@example.com', membershipType: 'Senior', status: 'Expired', joinedDate: '2021-05-22' },
+    { id: 7, name: 'William Wilson', email: 'william.wilson@example.com', membershipType: 'Senior', status: 'Active', joinedDate: '2020-04-01' },
+    { id: 8, name: 'Amelia Taylor', email: 'amelia.taylor@example.com', membershipType: 'Junior', status: 'Active', joinedDate: '2025-01-12' },
+    { id: 9, name: 'George Evans', email: 'george.evans@example.com', membershipType: 'Social', status: 'Suspended', joinedDate: '2022-08-20' },
+    { id: 10, name: 'Isla Thomas', email: 'isla.thomas@example.com', membershipType: 'Senior', status: 'Active', joinedDate: '2023-04-11' },
+    { id: 11, name: 'Harry Roberts', email: 'harry.roberts@example.com', membershipType: 'Junior', status: 'Pending', joinedDate: '2026-02-14' },
+    { id: 12, name: 'Mia Johnson', email: 'mia.johnson@example.com', membershipType: 'Senior', status: 'Active', joinedDate: '2021-07-19' },
+    { id: 13, name: 'Jack Walker', email: 'jack.walker@example.com', membershipType: 'Senior', status: 'Active', joinedDate: '2019-03-21' },
+    { id: 14, name: 'Grace Wright', email: 'grace.wright@example.com', membershipType: 'Social', status: 'Expired', joinedDate: '2020-06-30' },
+    { id: 15, name: 'Thomas Green', email: 'thomas.green@example.com', membershipType: 'Senior', status: 'Active', joinedDate: '2024-08-01' },
+    { id: 16, name: 'Freya Hall', email: 'freya.hall@example.com', membershipType: 'Junior', status: 'Active', joinedDate: '2025-04-03' },
+    { id: 17, name: 'Noah Clarke', email: 'noah.clarke@example.com', membershipType: 'Senior', status: 'Active', joinedDate: '2022-09-15' },
+    { id: 18, name: 'Poppy Lewis', email: 'poppy.lewis@example.com', membershipType: 'Social', status: 'Pending', joinedDate: '2026-01-08' },
+    { id: 19, name: 'Charlie Robinson', email: 'charlie.robinson@example.com', membershipType: 'Senior', status: 'Active', joinedDate: '2023-05-10' },
+    { id: 20, name: 'Evie Wood', email: 'evie.wood@example.com', membershipType: 'Junior', status: 'Active', joinedDate: '2024-03-17' }
+];
+
+
+// ============================================================
+// Helpers
+// ============================================================
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+
+function getInitials(name) {
+    return String(name ?? '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(part => part[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+}
+
+
+function formatDate(date) {
+    if (!date) return '';
+
+    const parsed = new Date(date + 'T00:00:00');
+
+    if (isNaN(parsed)) return '';
+
+    return parsed.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+    });
+}
+
+
+function renderMember(data, type, row) {
+
+    // Display: avatar + name + email stacked in the UI
+    if (type === 'display') {
+        return `
+            <div class="d-flex align-items-center gap-3 member-cell">
+                <div class="member-avatar">
+                    ${escapeHtml(getInitials(row.name))}
+                </div>
+
+                <div class="min-w-0">
+                    <div class="member-name text-truncate">
+                        ${escapeHtml(row.name)}
+                    </div>
+
+                    <div class="member-email text-truncate">
+                        ${escapeHtml(row.email)}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Export / sort / filter: plain name only (no avatar HTML)
+    return row.name ?? data;
+}
+
+
+function renderStatus(data, type) {
+
+    // Export / sort / filter: plain status text
+    if (type !== 'display') return data;
+
+    const styles = {
+        Active: 'status-active',
+        Pending: 'status-pending',
+        Expired: 'status-expired',
+        Suspended: 'status-suspended'
+    };
+
+    const icons = {
+        Active: 'check-circle-fill',
+        Pending: 'clock-fill',
+        Expired: 'dash-circle-fill',
+        Suspended: 'x-circle-fill'
+    };
+
+    const style = styles[data] || 'status-expired';
+    const icon = icons[data] || 'circle';
+
+    return `
+        <span class="status-badge ${style}">
+            <i class="bi bi-${icon}"></i>
+            ${escapeHtml(data)}
+        </span>
+    `;
+}
+
+
+function renderJoinedDate(data, type) {
+
+    // Display + export: readable date; sort/filter keep raw ISO value
+    if (type === 'display' || type === 'export') {
+        return formatDate(data);
+    }
+
+    return data;
+}
+
+
+function renderActions() {
+
+    return `
+        <div class="dropdown">
+            <button class="btn member-menu-button"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    data-bs-boundary="viewport"
+                    aria-expanded="false"
+                    aria-label="Member actions">
+                <i class="bi bi-three-dots-vertical"></i>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+
+                <li>
+                    <a class="dropdown-item" href="#" data-action="view">
+                        <i class="bi bi-person me-2"></i>
+                        View member
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item" href="#" data-action="edit">
+                        <i class="bi bi-pencil me-2"></i>
+                        Edit member
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item" href="#" data-action="membership">
+                        <i class="bi bi-card-checklist me-2"></i>
+                        Manage membership
+                    </a>
+                </li>
+
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+
+                <li>
+                    <a class="dropdown-item text-danger" href="#" data-action="delete">
+                        <i class="bi bi-trash3 me-2"></i>
+                        Delete member
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+    `;
+}
+
+
+function runExportWithSpinner(e, dt, node, config, builtInAction, buttonApi, cb) {
+    const button = node[0] || node;
+    // Prefer configured label — Buttons may already be in a processing state
+    const originalHtml = typeof config.text === 'function'
+        ? config.text(dt)
+        : (config.text || button.innerHTML);
+
+    button.disabled = true;
+    button.innerHTML =
+        '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Exporting...';
+
+    // Buttons 3.x excel/pdf actions are async and call cb() when the download finishes
+    builtInAction.call(buttonApi, e, dt, node, config, function () {
+        button.disabled = false;
+        button.innerHTML = originalHtml;
+
+        if (typeof cb === 'function') {
+            cb();
+        }
+    });
+}
+
+
+// ============================================================
+// Mock server-side endpoint
+// ============================================================
+
+function mockAjax(request, callback) {
+
+    let results = [...mockMembers];
+
+    // Global search
+
+    const search = request.search.value.toLowerCase();
+
+    if (search) {
+        results = results.filter(member =>
+            Object.values(member).some(value =>
+                String(value).toLowerCase().includes(search)
+            )
+        );
+    }
+
+    const recordsFiltered = results.length;
+
+    // Sorting
+
+    if (request.order.length) {
+
+        const order = request.order[0];
+        const column = request.columns[order.column].data;
+
+        if (column) {
+            results.sort((a, b) => {
+
+                const first = a[column] ?? '';
+                const second = b[column] ?? '';
+
+                const comparison = String(first).localeCompare(
+                    String(second),
+                    undefined,
+                    { numeric: true, sensitivity: 'base' }
+                );
+
+                return order.dir === 'asc' ? comparison : -comparison;
+            });
+        }
+    }
+
+    // Paging
+
+    const data = results.slice(
+        request.start,
+        request.start + request.length
+    );
+
+    callback({
+        draw: request.draw,
+        recordsTotal: mockMembers.length,
+        recordsFiltered: recordsFiltered,
+        data: data
+    });
+}
+
+
+// ============================================================
+// DataTables initialisation
+// ============================================================
+
+const table = new DataTable('#membersTable', {
+
+    processing: true,
+    serverSide: true,
+
+    ajax: USE_MOCK_DATA
+        ? mockAjax
+        : {
+            url: API_URL,
+            type: 'POST'
+        },
+
+    pageLength: 10,
+
+    lengthMenu: [10, 25, 50, 100],
+
+    order: [],
+
+    responsive: true,
+
+    columns: [
+
+        {
+            data: 'name',
+            name: 'Name',
+            className: 'export-excel export-pdf',
+            render: renderMember
+        },
+
+        // Hidden: included in Excel only so email is its own column
+        {
+            data: 'email',
+            name: 'Email',
+            title: 'Email',
+            visible: false,
+            searchable: false,
+            className: 'export-excel'
+        },
+
+        {
+            data: 'membershipType',
+            name: 'MembershipType',
+            className: 'export-excel export-pdf'
+        },
+
+        {
+            data: 'status',
+            name: 'Status',
+            className: 'export-excel export-pdf',
+            render: renderStatus
+        },
+
+        {
+            data: 'joinedDate',
+            name: 'JoinedDate',
+            className: 'export-excel export-pdf',
+            render: renderJoinedDate
+        },
+
+        {
+            data: null,
+            orderable: false,
+            searchable: false,
+            className: 'text-end',
+            width: '48px',
+            render: renderActions
+        }
+
+    ],
+
+    columnDefs: [
+        {
+            responsivePriority: 1,
+            targets: 0
+        },
+        {
+            responsivePriority: 2,
+            targets: -1
+        }
+    ],
+
+    layout: {
+
+        topStart: {
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="bi bi-file-earmark-excel me-1"></i> Excel',
+                    className: 'btn btn-sm',
+                    exportOptions: {
+                        // Name, Email, Membership, Status, Joined (plain text via orthogonal export)
+                        columns: '.export-excel',
+                        orthogonal: 'export'
+                    },
+                    action: function (e, dt, node, config, cb) {
+                        runExportWithSpinner(
+                            e, dt, node, config,
+                            DataTable.ext.buttons.excelHtml5.action,
+                            this,
+                            cb
+                        );
+                    }
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="bi bi-file-earmark-pdf me-1"></i> PDF',
+                    className: 'btn btn-sm',
+                    exportOptions: {
+                        // Name, Membership, Status, Joined — no avatar, no separate email column
+                        columns: '.export-pdf',
+                        orthogonal: 'export'
+                    },
+                    action: function (e, dt, node, config, cb) {
+                        runExportWithSpinner(
+                            e, dt, node, config,
+                            DataTable.ext.buttons.pdfHtml5.action,
+                            this,
+                            cb
+                        );
+                    }
+                }
+            ]
+        },
+
+        topEnd: {
+            search: {
+                placeholder: 'Search members...',
+                text: ''
+            }
+        },
+
+        bottomStart: {
+            pageLength: {
+                menu: [10, 25, 50, 100]
+            }
+        },
+
+        bottomEnd: {
+            paging: {
+                numbers: 5
+            }
+        }
+
+    },
+
+    language: {
+
+        processing: 'Loading members...',
+
+        emptyTable: 'No members found',
+
+        zeroRecords: 'No matching members found',
+
+        info: 'Showing _START_ to _END_ of _TOTAL_ members',
+
+        infoEmpty: 'No members to display',
+
+        infoFiltered: '(filtered from _MAX_ total members)',
+
+        lengthMenu: 'Show _MENU_ members',
+
+        paginate: {
+            first: 'First',
+            last: 'Last',
+            next: '<i class="bi bi-chevron-right"></i>',
+            previous: '<i class="bi bi-chevron-left"></i>'
+        }
+
+    },
+
+    drawCallback: function() {
+
+        const info = this.api().page.info();
+
+        document.getElementById('memberCount').textContent =
+            info.recordsDisplay.toLocaleString('en-GB') + ' members';
+
+    }
+
+});
+
+
+// ============================================================
+// Delete confirmation modal
+// ============================================================
+
+const deleteMemberModalElement = document.getElementById('deleteMemberModal');
+const deleteMemberModal = new bootstrap.Modal(deleteMemberModalElement);
+const deleteMemberName = document.getElementById('deleteMemberName');
+const confirmDeleteMember = document.getElementById('confirmDeleteMember');
+
+let memberPendingDelete = null;
+
+function openDeleteMemberModal(member) {
+    memberPendingDelete = member;
+    deleteMemberName.textContent = member.name;
+    deleteMemberModal.show();
+}
+
+function deleteMember(member) {
+    if (USE_MOCK_DATA) {
+        const index = mockMembers.findIndex(x => x.id === member.id);
+
+        if (index !== -1) {
+            mockMembers.splice(index, 1);
+            table.ajax.reload(null, false);
+        }
+
+        return;
+    }
+
+    console.log('Implement DELETE API for:', member.id);
+}
+
+confirmDeleteMember.addEventListener('click', function() {
+    if (!memberPendingDelete) return;
+
+    const member = memberPendingDelete;
+    memberPendingDelete = null;
+    deleteMemberModal.hide();
+    deleteMember(member);
+});
+
+deleteMemberModalElement.addEventListener('hidden.bs.modal', function() {
+    memberPendingDelete = null;
+    deleteMemberName.textContent = '';
+});
+
+
+// ============================================================
+// Row actions
+// ============================================================
+
+document.querySelector('#membersTable tbody')
+    .addEventListener('click', function(event) {
+
+        const action = event.target.closest('[data-action]');
+
+        if (!action) return;
+
+        event.preventDefault();
+
+        const rowElement = action.closest('tr');
+        const member = table.row(rowElement).data();
+
+        if (!member) return;
+
+        switch (action.dataset.action) {
+
+            case 'view':
+                console.log('View member:', member);
+                alert('View member: ' + member.name);
+                break;
+
+            case 'edit':
+                console.log('Edit member:', member);
+                alert('Edit member: ' + member.name);
+                break;
+
+            case 'membership':
+                console.log('Manage membership:', member);
+                alert('Manage membership: ' + member.name);
+                break;
+
+            case 'delete':
+                openDeleteMemberModal(member);
+                break;
+        }
+
+    });
+
+
+// ============================================================
+// Add member
+// ============================================================
+
+document.getElementById('addMember')
+    .addEventListener('click', function() {
+        alert('Add member');
+    });
+
+</script>
+
+</body>
+</html>

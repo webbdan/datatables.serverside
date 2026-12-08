@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+artifacts/
+*.nupkg
+*.snupkg
+*.user
+*.db
+*.db-shm
+*.db-wal
+.vs/
+*.DotSettings.user
